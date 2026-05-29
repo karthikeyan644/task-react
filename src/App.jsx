@@ -1,17 +1,13 @@
 import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "./assets/vite.svg";
 import "./App.css";
+
 import Home from "./assets/components/Home.jsx";
 import Create from "./assets/components/Create.jsx";
-import Edit from "./assets/components/Edit.jsx";
-import Navbar from "./assets/components/Navbar.jsx";
 
 import {
   BrowserRouter,
-  Router,
-  Route,
   Routes,
+  Route,
   Navigate,
 } from "react-router-dom";
 
@@ -22,13 +18,12 @@ function App() {
     status: "",
     priority: "",
   };
+
   const [createData, setCreateData] = useState(initialCreateData);
   const [tableData, setTableData] = useState([]);
   const [editIndex, setEditIndex] = useState(null);
 
   const handleFormDataChange = (key, value) => {
-    //  console.log({key, value});
-
     setCreateData({
       ...createData,
       [key]: value,
@@ -43,8 +38,10 @@ function App() {
       setCreateData(initialCreateData);
       console.log("form submit", createData);
     } else {
-      tableData[editIndex] = createData;
-      setTableData(tableData);
+      const updatedData = [...tableData];
+      updatedData[editIndex] = createData;
+
+      setTableData(updatedData);
       setCreateData(initialCreateData);
       setEditIndex(null);
     }
@@ -52,15 +49,17 @@ function App() {
 
   const handleEdit = (index) => {
     console.log("which index", index);
+
     const clickedItem = tableData[index];
     setCreateData(clickedItem);
     setEditIndex(index);
   };
 
   const handleDelete = (index) => {
-    tableData.splice(index, 1);
+    const updatedData = [...tableData];
+    updatedData.splice(index, 1);
 
-    setTableData([...tableData]);
+    setTableData(updatedData);
   };
 
   const handleResetForm = () => {
@@ -68,8 +67,7 @@ function App() {
     setEditIndex(null);
   };
 
-  //search Filters
-
+  // Search Filters
   const [searchText, setSearchText] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [filterPriority, setFilterPriority] = useState("");
@@ -78,7 +76,10 @@ function App() {
     const matchesSearch = task.name
       .toLowerCase()
       .includes(searchText.toLowerCase());
-    const matchesStatus = filterStatus === "" || task.status === filterStatus;
+
+    const matchesStatus =
+      filterStatus === "" || task.status === filterStatus;
+
     const matchesPriority =
       filterPriority === "" || task.priority === filterPriority;
 
@@ -86,37 +87,41 @@ function App() {
   });
 
   return (
-    <>
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path="/home"
-            element={
-              <Home
-                tableData={tableData}
-                handleEdit={handleEdit}
-                handleDelete={handleDelete}
-              />
-            }
-          ></Route>
+    <BrowserRouter>
+      <Routes>
+        <Route
+          path="/home"
+          element={
+            <Home
+              tableData={filteredTableData}
+              handleEdit={handleEdit}
+              handleDelete={handleDelete}
+              searchText={searchText}
+              setSearchText={setSearchText}
+              filterStatus={filterStatus}
+              setFilterStatus={setFilterStatus}
+              filterPriority={filterPriority}
+              setFilterPriority={setFilterPriority}
+            />
+          }
+        />
 
-          <Route
-            path="/create"
-            element={
-              <Create
-                handleFormDataChange={handleFormDataChange}
-                createData={createData}
-                handleResetForm={handleResetForm}
-                handleSubmit={handleSubmit}
-                editIndex={editIndex}
-              />
-            }
-          ></Route>
+        <Route
+          path="/create"
+          element={
+            <Create
+              handleFormDataChange={handleFormDataChange}
+              createData={createData}
+              handleResetForm={handleResetForm}
+              handleSubmit={handleSubmit}
+              editIndex={editIndex}
+            />
+          }
+        />
 
-          <Route path="*" element={<Navigate to="/home" />}></Route>
-        </Routes>
-      </BrowserRouter>
-    </>
+        <Route path="*" element={<Navigate to="/home" />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
